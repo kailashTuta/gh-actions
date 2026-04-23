@@ -1,0 +1,10 @@
+name: First-Workflow
+on: workflow_dispatch
+jobs:
+  first-job:
+    runs-on: ubuntu-slim
+    steps:
+      - name: Welcome Greeting
+        run: echo "Hello World"
+      - name: Say GoodBye
+        run: echo "Done - Bye!"
