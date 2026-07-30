@@ -1,9 +1,5 @@
 name: Terraform Deployment
-
-on:
-  push:
-    branches:
-      - main
+on: [push]
 
 permissions:
   id-token: write
@@ -12,46 +8,24 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     defaults:
       run:
         working-directory: ./terraform
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Fetch AWS credentials from Vault
+      - name: Fetch Keys from Vault
         uses: hashicorp/vault-action@v3
         with:
-          url: http://15.207.112.65:8200
-          method: jwt
+          url: http://52.66.244.232:8200
           role: gh-actions-role
-          exportEnv: true
+          method: jwt
           secrets: |
-            aws/creds/terraform-role access_key | AWS_ACCESS_KEY_ID;
+            aws/creds/terraform-role access_key | AWS_ACCESS_KEY_ID ;
             aws/creds/terraform-role secret_key | AWS_SECRET_ACCESS_KEY
 
-      - name: Verify AWS credentials
-        run: |
-          echo "AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}"
-          echo "AWS_SECRET_ACCESS_KEY length=${#AWS_SECRET_ACCESS_KEY}"
-          aws --version
-          aws sts get-caller-identity
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_wrapper: false
-
-      - name: Terraform Init
-        run: terraform init
-
-      - name: Terraform Validate
-        run: terraform validate
-
-      - name: Terraform Plan
-        run: terraform plan
-
-      - name: Terraform Apply
-        run: terraform apply -auto-approve
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init
+      - run: terraform plan
+      - run: terraform apply -auto-approve
